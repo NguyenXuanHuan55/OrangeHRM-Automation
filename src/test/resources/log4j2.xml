@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Levels: INFO shows test start/end and business steps (@Step); DEBUG also shows every click/type/select.
+  Turn on DEBUG for one run with: mvn test -Dlog.level=DEBUG
+  Short console for CI with: -Dconsole.level=ERROR. The console then shows the test start/end lines (logger TEST, with the reason
+  of a failure) and errors only; logs/automation.log keeps everything.
+-->
+<Configuration status="WARN">
+    <Properties>
+        <Property name="appLevel">${sys:log.level:-INFO}</Property>
+        <Property name="consoleLevel">${sys:console.level:-TRACE}</Property>
+        <Property name="pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%t] [%X{testName}] %logger{1} - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${pattern}" charset="UTF-8"/>
+        </Console>
+
+        <!-- One file per day (or per 10 MB), files older than 7 days are deleted -->
+        <RollingFile name="File" fileName="logs/automation.log"
+                     filePattern="logs/automation-%d{yyyy-MM-dd}-%i.log">
+            <PatternLayout pattern="${pattern}" charset="UTF-8"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="logs" maxDepth="1">
+                    <IfFileName glob="automation-*.log"/>
+                    <IfLastModified age="7d"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <!-- Per-test log lines, attached to the Allure report when a test fails -->
+        <TestNGAppender name="TestNG">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level %logger{1} - %msg"/>
+        </TestNGAppender>
+    </Appenders>
+
+    <Loggers>
+        <!-- Project code -->
+        <Logger name="commons" level="${appLevel}"/>
+        <Logger name="pageObjects" level="${appLevel}"/>
+        <Logger name="reportConfigs" level="${appLevel}"/>
+        <Logger name="utils" level="${appLevel}"/>
+        <!-- API tests: one INFO line per call; -Dlog.level=DEBUG adds the masked bodies -->
+        <Logger name="api" level="${appLevel}"/>
+        <Logger name="database" level="${appLevel}"/>
+        <Logger name="orangehrm" level="${appLevel}"/>
+        <Logger name="STEP" level="INFO"/>
+        <!-- Its own appenders, so the console keeps the start/end lines whatever consoleLevel is -->
+        <Logger name="TEST" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+            <AppenderRef ref="TestNG"/>
+        </Logger>
+
+        <!-- Third-party libraries: only problems -->
+        <Logger name="org.openqa" level="WARN"/>
+        <Logger name="io.netty" level="WARN"/>
+        <Logger name="io.qameta" level="WARN"/>
+
+        <Root level="WARN">
+            <AppenderRef ref="Console" level="${consoleLevel}"/>
+            <AppenderRef ref="File"/>
+            <AppenderRef ref="TestNG"/>
+        </Root>
+    </Loggers>
+</Configuration>
