@@ -1,0 +1,9 @@
+* text=auto
+# These run in Linux, where a Windows line end breaks them
+*.sh text eol=lf
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.jar binary
+*.xlsx binary
+*.pdf binary

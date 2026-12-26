@@ -1,0 +1,78 @@
+# OrangeHRM on http://localhost:9090, installed by itself on the first start (a little over a minute).
+#   docker compose up -d --wait      start it and wait until it answers
+#   docker compose down              stop it, the data is kept
+#   docker compose down -v           stop it and delete the data: the next start is a new installation
+#
+# The accounts are in docker/install.yaml. They are for this test copy only, so both ports are open to this computer only.
+name: orangehrm
+
+services:
+  app:
+    image: orangehrm/orangehrm:5.8.1
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9090:80"
+      - "127.0.0.1:8090:8090" # the service "openid", which shares the network of this one
+    volumes:
+      - app:/var/www/html
+      - ./docker/install.yaml:/var/www/html/installer/cli_install_config.yaml:ro
+      - ./docker/start.sh:/start.sh:ro
+    command: ["sh", "/start.sh"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/web/index.php/auth/login"]
+      interval: 5s
+      timeout: 10s
+      start_period: 180s
+      retries: 5
+
+  db:
+    image: mysql:8.0
+    # Does not wait for the disk: the installation takes about a minute instead of more than five. A crash could lose data, fine for a test copy
+    command: --skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-flush-method=nosync --innodb-doublewrite=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: root-for-tests
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      # Over TCP: the temporary server of the first start only listens on its socket
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 3s
+      timeout: 5s
+      start_period: 90s
+      retries: 10
+
+  # Catches every mail OrangeHRM sends: http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # A company directory with two people, to log in with LDAP
+  ldap:
+    image: osixia/openldap:1.5.0
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: Test Company
+      LDAP_DOMAIN: example.com
+      LDAP_ADMIN_PASSWORD: ldap-for-tests
+      LDAP_TLS: "false"
+    ports:
+      - "127.0.0.1:3389:389"
+    volumes:
+      - ./docker/ldap:/container/service/slapd/assets/config/bootstrap/ldif/custom:ro
+
+  # An OpenID provider that logs in anybody. It has the network of the app, so both the browser and the app call it localhost:8090
+  openid:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    network_mode: "service:app"
+    environment:
+      SERVER_PORT: 8090
+      JSON_CONFIG: '{"interactiveLogin": true}'
+
+volumes:
+  app:
+  db:

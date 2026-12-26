@@ -1,0 +1,17 @@
+target/
+allure-results/
+allure-report/
+downloadFiles/
+logs/
+.env
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+__pycache__/
+uploadFiles/large.*
+uploadFiles/made-*
+src/test/resources/suites/tmp-*.xml

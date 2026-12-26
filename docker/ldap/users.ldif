@@ -1,0 +1,24 @@
+# People of the test directory. The passwords are for this test copy only
+dn: ou=people,dc=example,dc=com
+objectClass: organizationalUnit
+ou: people
+
+dn: uid=ldap.anna,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: ldap.anna
+cn: Anna Ldap
+givenName: Anna
+sn: Ldap
+mail: ldap.anna@example.com
+employeeNumber: LDAP-01
+userPassword: Ldap@Test123
+
+dn: uid=ldap.boris,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: ldap.boris
+cn: Boris Ldap
+givenName: Boris
+sn: Ldap
+mail: ldap.boris@example.com
+employeeNumber: LDAP-02
+userPassword: Ldap@Test123

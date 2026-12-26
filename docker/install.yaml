@@ -1,0 +1,28 @@
+# Answers for the installer of OrangeHRM (installer/cli_install.php), read on the first start
+database:
+  hostName: db
+  hostPort: 3306
+  databaseName: orangehrm
+  privilegedDatabaseUser: root
+  privilegedDatabasePassword: root-for-tests
+  useSameDbUserForOrangeHRM: n
+  orangehrmDatabaseUser: orangehrm
+  orangehrmDatabasePassword: orangehrm-for-tests
+  isExistingDatabase: n
+  enableDataEncryption: n
+
+organization:
+  name: Test Company
+  country: VN
+
+admin:
+  adminUserName: Admin
+  adminPassword: Admin@Test123
+  adminEmployeeFirstName: Test
+  adminEmployeeLastName: Admin
+  workEmail: admin@example.com
+  contactNumber: ~
+  registrationConsent: false # sends nothing to OrangeHRM Inc.
+
+license:
+  agree: y
