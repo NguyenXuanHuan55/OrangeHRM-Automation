@@ -1,0 +1,32 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- PIM and My Info. The second part changes settings for everybody, so its tests run alone -->
+<suite name="OrangeHRM - PIM" parallel="classes" thread-count="3">
+    <parameter name="browser" value="chrome"/>
+    <parameter name="server" value="test"/>
+    <listeners>
+        <listener class-name="commons.MethodListener"/>
+        <listener class-name="reportConfigs.TestLogListener"/>
+        <listener class-name="reportConfigs.AllureListener"/>
+    </listeners>
+
+    <test name="PIM and My Info">
+        <groups><run><exclude name="knownBug"/></run></groups>
+        <classes>
+            <class name="orangehrm.function.pim.AddEmployeeTest"/>
+            <class name="orangehrm.function.pim.EmployeeListTest"/>
+            <class name="orangehrm.function.pim.EmployeeReportsTest"/>
+            <class name="orangehrm.function.pim.DataImportTest"/>
+            <class name="orangehrm.function.pim.MyInfoTest"/>
+            <class name="orangehrm.function.pim.ProfileTest"/>
+            <class name="orangehrm.function.pim.ProfileRecordsTest"/>
+            <class name="orangehrm.function.pim.PimCataloguesTest"/>
+        </classes>
+    </test>
+
+    <test name="PIM and My Info: settings for everybody" parallel="false">
+        <groups><run><exclude name="knownBug"/></run></groups>
+        <classes>
+            <class name="orangehrm.function.pim.PimOptionsTest"/>
+        </classes>
+    </test>
+</suite>

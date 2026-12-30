@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- API tests: PIM -->
+<suite name="OrangeHRM - API PIM" data-provider-thread-count="6">
+    <listeners>
+        <listener class-name="commons.MethodListener"/>
+        <listener class-name="reportConfigs.TestLogListener"/>
+        <listener class-name="reportConfigs.AllureListener"/>
+    </listeners>
+
+    <test name="PIM">
+        <groups><run><exclude name="knownBug"/></run></groups>
+        <packages><package name="orangehrm.api.pim"/></packages>
+    </test>
+</suite>
